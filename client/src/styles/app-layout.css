@@ -1,0 +1,154 @@
+/* ========================================
+   Unified App Layout – Store & Admin same shape
+   ======================================== */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--app-bg);
+}
+
+.app-header {
+  background: var(--app-header-bg);
+  box-shadow: var(--app-header-shadow);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--app-header-height);
+}
+
+.app-header-inner {
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding: 0 var(--app-padding-x);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-logo {
+  font-size: var(--app-logo-size);
+  font-weight: 700;
+  color: var(--app-primary);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  transition: color 0.2s;
+}
+
+.app-logo:hover {
+  color: var(--app-primary-hover);
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.app-nav-link {
+  padding: 0.5rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--app-text);
+  text-decoration: none;
+  border-radius: var(--app-radius);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+
+.app-nav-link:hover {
+  color: var(--app-primary);
+  background: var(--app-bg-hover);
+}
+
+.app-nav-link.active {
+  color: var(--app-primary);
+  background: var(--app-primary-bg);
+}
+
+.app-nav-link.muted {
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
+}
+
+.app-nav-link.muted:hover {
+  color: var(--app-primary);
+}
+
+.app-nav-link .nav-icon-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.app-nav-link .nav-icon-text svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding: var(--app-main-padding);
+  box-sizing: border-box;
+}
+
+/* Cart badge (store only) */
+.app-cart-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  position: relative;
+}
+
+.app-cart-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.app-cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: white;
+  background: var(--app-danger);
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Store shell – use store accent (teal) in header */
+.store-shell .app-logo {
+  color: #0f766e;
+}
+.store-shell .app-logo:hover {
+  color: #0d9488;
+}
+.store-shell .app-nav-link:hover,
+.store-shell .app-nav-link.active {
+  color: #0f766e;
+  background: rgba(15, 118, 110, 0.08);
+}
+
+@media (max-width: 640px) {
+  .app-header-inner {
+    padding: 0 1rem;
+  }
+
+  .app-nav-link {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+}

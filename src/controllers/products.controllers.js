@@ -11,7 +11,7 @@ function listProuducts(req, res, next) {
   const page = toNumber(req.query.page) || 1;
   const offset = (page - 1) * limit;
   const sql = `
-    SELECT id, title, description, price, stock, is_active, created_at
+    SELECT id, title, description, price, stock, is_active, created_at, brand, image_url
     FROM products
     WHERE is_active = true
     ORDER BY id DESC
@@ -23,7 +23,7 @@ function listProuducts(req, res, next) {
       page,
       limit,
       count: result.rows.length,
-      date: result.rows,
+      data: result.rows,
     });
   });
 }
@@ -35,7 +35,7 @@ function getProuductbyId(req, res, next) {
     return res
       .status(400)
       .json({ success: false, message: "Invaild Prouduct Id" });
-  const sql = `    SELECT id, title, description, price, stock, is_active, created_at
+  const sql = `    SELECT id, title, description, price, stock, is_active, created_at, brand, image_url
     FROM products
     WHERE id = $1`;
   pool.query(sql, [id], (err, result) => {
@@ -59,6 +59,10 @@ function creatProuduct(req, res, next) {
     : toNumber(req.body.stock);
   const is_active =
     req.body.is_active === undefined ? true : Boolean(req.body.is_active);
+  const brand = req.body.brand ? String(req.body.brand).trim() : null;
+  const image_url = req.body.image_url
+    ? String(req.body.image_url).trim()
+    : null;
   if (!title)
     return res
       .status(400)
@@ -73,14 +77,14 @@ function creatProuduct(req, res, next) {
       message: " Stock must be an intger > 0",
     });
   const sql = `
-    INSERT INTO products (title, description, price, stock, is_active)
-    VALUES ($1, $2, $3, $4, $5)
-    RETURNING id, title, description, price, stock, is_active, created_at
+    INSERT INTO products (title, description, price, stock, is_active, brand, image_url)
+    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    RETURNING id, title, description, price, stock, is_active, brand, image_url, created_at
   `;
 
   pool.query(
     sql,
-    [title, description, price, stock, is_active],
+    [title, description, price, stock, is_active, brand, image_url],
     (err, result) => {
       if (err) return next(err);
 
@@ -111,6 +115,18 @@ function updateProuduct(req, res, next) {
     req.body.stock !== undefined ? toNumber(req.body.stock) : undefined;
   const is_active =
     req.body.is_active !== undefined ? Boolean(req.body.is_active) : undefined;
+  const brand =
+    req.body.brand !== undefined
+      ? req.body.brand
+        ? String(req.body.brand).trim()
+        : null
+      : undefined;
+  const image_url =
+    req.body.image_url !== undefined
+      ? req.body.image_url
+        ? String(req.body.image_url).trim()
+        : null
+      : undefined;
   if (title !== undefined && !title)
     return res
       .status(400)
@@ -151,6 +167,14 @@ function updateProuduct(req, res, next) {
     fields.push(`is_active=$${idx++}`);
     values.push(is_active);
   }
+  if (brand !== undefined) {
+    fields.push(`brand=$${idx++}`);
+    values.push(brand);
+  }
+  if (image_url !== undefined) {
+    fields.push(`image_url=$${idx++}`);
+    values.push(image_url);
+  }
 
   if (fields.length === 0) {
     return res
@@ -161,7 +185,8 @@ function updateProuduct(req, res, next) {
     UPDATE products
     SET ${fields.join(", ")}
     WHERE id = $${idx}
-    RETURNING id, title, description, price, stock, is_active, created_at
+    RETURNING id, title, description, price, stock, is_active, brand, image_url, created_at
+
   `;
   values.push(id);
   pool.query(sql, values, (err, result) => {
@@ -204,10 +229,70 @@ function deleteProuduct(req, res, next) {
     });
   });
 }
+// GET /api/public/products?limit=12&page=1&brand=Apple
+function publicListProuduc(req, res, next) {
+  const limit = toNumber(req.query.limit) || 12;
+  const page = toNumber(req.query.page) || 1;
+  const offset = (page - 1) * limit;
+  const brand = (req.query.brand || "").trim() || null;
+  let sql, params;
+  if (brand) {
+    sql = `
+    SELECT id, title, description, price, stock, is_active, created_at, brand, image_url
+    FROM products
+    WHERE is_active = true AND brand = $3
+    ORDER BY id DESC
+    LIMIT $1 OFFSET $2
+    `;
+    params = [limit, offset, brand];
+  } else {
+    sql = `
+    SELECT id, title, description, price, stock, is_active, created_at, brand, image_url
+    FROM products
+    WHERE is_active = true
+    ORDER BY id DESC
+    LIMIT $1 OFFSET $2
+    `;
+    params = [limit, offset];
+  }
+  pool.query(sql, params, (err, result) => {
+    if (err) return next(err);
+    res.json({
+      success: true,
+      page,
+      limit,
+      count: result.rows.length,
+      data: result.rows,
+    });
+  });
+}
+// GET /api/public/products/:id
+function publicGetprouductById(req, res, next) {
+  id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ success: false, message: "Invalid Product Id" });
+  }
+  const sql = `  SELECT id, title, description, price, stock, is_active, created_at, brand, image_url
+    FROM products
+    WHERE id = $1 AND is_active = true`;
+  pool.query(sql, [id], (err, result) => {
+    if (err) return next(err);
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Prouduct Not Found",
+      });
+    }
+    res.json({ success: true, data: result.rows[0] });
+  });
+}
+
 module.exports = {
   listProuducts,
   getProuductbyId,
   creatProuduct,
   updateProuduct,
   deleteProuduct,
+  publicListProuduc,
+  publicGetprouductById,
 };

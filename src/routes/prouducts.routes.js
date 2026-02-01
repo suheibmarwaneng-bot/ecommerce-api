@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const prouductController = require("../controllers/products.controllers");
+//For Admin
 //List
 router.get("/", prouductController.listProuducts);
 // Get By Id

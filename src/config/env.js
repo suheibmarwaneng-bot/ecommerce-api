@@ -7,4 +7,5 @@ module.exports = {
   DB_USER: process.env.DB_USER || "postgres",
   DB_PASSWORD: process.env.DB_PASSWORD || "12345",
   DB_NAME: process.env.DB_NAME || "ecommerce_db",
+  ADMIN_KEY: process.env.ADMIN_KEY || "0000",
 };
